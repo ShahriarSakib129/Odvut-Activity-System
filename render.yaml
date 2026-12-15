@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: odvut-activity-system
+    runtime: python
+    plan: free
+    # Render injects $PORT; the website (Gunicorn) binds to it and serves
+    # /health. Both Telegram bots run headless in the same process.
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run.py
+    healthCheckPath: /health
+    envVars:
+      - key: ACTIVITY_BOT_TOKEN
+        sync: false
+      - key: GUARD_BOT_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: GROUP_ID
+        sync: false
+      - key: ADMIN_ID
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: WEBAPP_URL
+        sync: false
+      - key: MEDIA_DIR
+        sync: false
+      - key: PORT
+        value: 10000

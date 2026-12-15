@@ -1,0 +1,13 @@
+# Odvut-Activity-System — runtime dependencies (single Render Web Service)
+#
+# Versions are pinned to match the original repositories and the versions
+# validated during the merge audit. Only packages actually imported by the
+# unified code are included (Flask/gunicorn/psycopg2-binary/requests power the
+# website; python-telegram-bot powers both bots — the bots no longer import
+# Flask because they no longer run their own health web server).
+
+Flask==3.1.2
+gunicorn==23.0.0
+psycopg2-binary==2.9.10
+requests==2.32.5
+python-telegram-bot==22.8
