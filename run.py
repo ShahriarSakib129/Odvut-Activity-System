@@ -25,6 +25,7 @@ Design notes
 """
 from __future__ import annotations
 
+import importlib.util
 import logging
 import os
 import signal
@@ -35,8 +36,44 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+# Make sure the repo root (where activity_web/, activity_bot/, guard_bot/ and
+# shared/ live) is always importable, regardless of the host's working dir.
+for _p in (str(ROOT),):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+
+def _load_runner():
+    """Import shared.runner, with a direct file-path fallback.
+
+    This guarantees the orchestrator can load the bot runner even if the
+    'shared' package is not on sys.path for some reason (e.g. an unusual
+    working directory on the host). It also emits a clear, actionable error
+    if shared/runner.py is genuinely missing from the deployment.
+    """
+    try:
+        from shared.runner import (  # noqa: F401
+            run_bot_in_thread,
+            STOP_EVENT,
+            request_stop,
+        )
+        return run_bot_in_thread, STOP_EVENT, request_stop
+    except Exception as exc:  # pragma: no cover - defensive
+        logging.getLogger("odvut-runner").warning(
+            "Normal import of shared.runner failed (%s); using file-path fallback.", exc
+        )
+        runner_path = ROOT / "shared" / "runner.py"
+        if not runner_path.exists():
+            raise RuntimeError(
+                f"shared/runner.py not found at {runner_path}. "
+                f"cwd={os.getcwd()} sys.path={sys.path}. "
+                "Ensure the 'shared' directory was committed/pushed."
+            )
+        spec = importlib.util.spec_from_file_location("shared_runner_fallback", runner_path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.run_bot_in_thread, module.STOP_EVENT, module.request_stop
+
 
 logging.basicConfig(
     level=logging.INFO,
@@ -44,7 +81,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("odvut-runner")
 
-from shared.runner import run_bot_in_thread, STOP_EVENT, request_stop  # noqa: E402
+run_bot_in_thread, STOP_EVENT, request_stop = _load_runner()
 
 import activity_bot.bot as activity_bot  # noqa: E402
 import guard_bot.bot as guard_bot  # noqa: E402
