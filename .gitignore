@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+venv/
+.venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments & caches
+.arena/
+.cache/
+.local/
+
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs & runtime artifacts
+*.log
+logs/
+
+# Database dumps / backups
+*.sql
+*.dump
+backups/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Test / coverage artifacts
+.coverage
+htmlcov/
+.tox/
+
+# Media written at runtime (Render ephemeral /tmp by default)
+/media/
+tmp/
